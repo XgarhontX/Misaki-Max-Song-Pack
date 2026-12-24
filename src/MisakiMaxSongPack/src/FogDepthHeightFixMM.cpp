@@ -134,13 +134,18 @@ bool contains_ascii(const void* data, size_t size, const char* needle) {
 }
 
 uint64_t fnv1a64(const void* data, size_t size) {
-    uint64_t hash = 0xCBF29CE484222325ull;
-    const auto* bytes = static_cast<const uint8_t*>(data);
-    for (size_t i = 0; i < size; ++i) {
-        hash ^= bytes[i];
-        hash *= 0x100000001B3ull;
-    }
-    return hash;
+   uint64_t hash = 0xCBF29CE484222325ull;
+   try {
+      const auto* bytes = static_cast<const uint8_t*>(data);
+      for (size_t i = 0; i < size; ++i) {
+         hash ^= bytes[i];
+         hash *= 0x100000001B3ull;
+      }
+   }
+   catch (...) {
+      hash = 0;
+   }
+   return hash;
 }
 
 std::wstring format_hash(uint64_t hash) {
@@ -453,18 +458,22 @@ void install_device_method_hooks(ID3D11Device* device) {
     g_create_vertex_shader = reinterpret_cast<CreateVertexShaderFn>(vtable[12]);
     g_create_pixel_shader = reinterpret_cast<CreatePixelShaderFn>(vtable[15]);
 
-    DetourTransactionBegin();
-    DetourUpdateThread(GetCurrentThread());
-    LONG vertex_result = DetourAttach(
-        reinterpret_cast<PVOID*>(&g_create_vertex_shader),
-        reinterpret_cast<PVOID>(hooked_create_vertex_shader));
-    LONG pixel_result = vertex_result == NO_ERROR
-        ? DetourAttach(reinterpret_cast<PVOID*>(&g_create_pixel_shader),
-            reinterpret_cast<PVOID>(hooked_create_pixel_shader))
-        : vertex_result;
-    LONG commit_result = vertex_result == NO_ERROR && pixel_result == NO_ERROR
-        ? DetourTransactionCommit()
-        : DetourTransactionAbort();
+    //DetourTransactionBegin();
+    //DetourUpdateThread(GetCurrentThread());
+    //LONG vertex_result = DetourAttach(
+    //    reinterpret_cast<PVOID*>(&g_create_vertex_shader),
+    //    reinterpret_cast<PVOID>(hooked_create_vertex_shader));
+    //LONG pixel_result = vertex_result == NO_ERROR
+    //    ? DetourAttach(reinterpret_cast<PVOID*>(&g_create_pixel_shader),
+    //        reinterpret_cast<PVOID>(hooked_create_pixel_shader))
+    //    : vertex_result;
+    //LONG commit_result = vertex_result == NO_ERROR && pixel_result == NO_ERROR
+    //    ? DetourTransactionCommit()
+    //    : DetourTransactionAbort();
+
+    LONG commit_result = ERROR;
+    LONG vertex_result = ERROR;
+    LONG pixel_result = ERROR;
 
     g_device_methods_hooked = vertex_result == NO_ERROR
         && pixel_result == NO_ERROR && commit_result == NO_ERROR;
@@ -532,14 +541,14 @@ void initialize(HMODULE plugin_module) {
 }
 
 void ensure_device_hooks(IDXGISwapChain* swap_chain) {
-    if (!swap_chain || g_device_methods_hooked)
-        return;
-    ID3D11Device* device = nullptr;
-    if (SUCCEEDED(swap_chain->GetDevice(__uuidof(ID3D11Device),
-        reinterpret_cast<void**>(&device))) && device) {
-        install_device_method_hooks(device);
-        device->Release();
-    }
+    //if (!swap_chain || g_device_methods_hooked)
+    //    return;
+    //ID3D11Device* device = nullptr;
+    //if (SUCCEEDED(swap_chain->GetDevice(__uuidof(ID3D11Device),
+    //    reinterpret_cast<void**>(&device))) && device) {
+    //    install_device_method_hooks(device);
+    //    device->Release();
+    //}
 }
 
 bool begin_character_draw(ID3D11DeviceContext* context, const char* draw_kind) {

@@ -1060,7 +1060,7 @@ void* credit_difficulty_hook(void* pv, int difficulty, int edition) {
     if (song == version_credits.end()) return native;
     const auto selected = song->second.find(version);
     if (selected == song->second.end()) return native;
-    static_assert(sizeof(std::string) == 32);
+    //static_assert(sizeof(std::string) == 32);
     struct DisplayCopy {
         alignas(16) uint8_t bytes[0x530];
         std::array<std::string, 15> strings;

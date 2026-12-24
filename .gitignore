@@ -2,6 +2,7 @@
 /Release/
 /versions.csv
 /.vs/
+/out/
 *.dll
 *.pdb
 *.obj
